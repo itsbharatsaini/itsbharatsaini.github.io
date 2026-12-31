@@ -1,0 +1,98 @@
+name: Validate Portfolio Site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check JavaScript syntax
+        run: node --check js/app.js
+
+      - name: Validate JSON data, project IDs, and local links
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          root = Path('.')
+          errors = []
+
+          # 1. Validate all JSON files in data/
+          data = {}
+          for jf in sorted((root / 'data').glob('*.json')):
+              try:
+                  data[jf.name] = json.loads(jf.read_text(encoding='utf-8'))
+              except Exception as exc:
+                  errors.append(f"Invalid JSON in {jf}: {exc}")
+
+          # 2. Check experience.json project fields & unique IDs
+          seen_ids = set()
+          exp = data.get('experience.json', {})
+          for company in exp.get('companies', []):
+              for field in ('id', 'name', 'role', 'period'):
+                  if not company.get(field):
+                      errors.append(f"Company missing '{field}': {company}")
+              for proj in company.get('projects', []):
+                  for field in ('id', 'title', 'category', 'date'):
+                      if not proj.get(field):
+                          errors.append(f"Project missing '{field}' in {company.get('id')}: {proj}")
+                  pid = proj.get('id')
+                  if pid in seen_ids:
+                      errors.append(f"Duplicate project id: {pid}")
+                  seen_ids.add(pid)
+
+          # 3. Check local href/src references in HTML files
+          attr_re = re.compile(r'(?:href|src)=["\']([^"\']+)["\']')
+          for hf in sorted(root.glob('*.html')):
+              text = hf.read_text(encoding='utf-8')
+              for ref in attr_re.findall(text):
+                  if ref.startswith(('http://', 'https://', 'mailto:', 'tel:', '#', 'data:')):
+                      continue
+                  path_part = ref.split('#', 1)[0].split('?', 1)[0]
+                  if not path_part:
+                      continue
+                  if not (root / path_part).exists():
+                      errors.append(f"Broken local reference in {hf.name}: {ref}")
+
+          # 4. Check JS SITE_PAGES references exist
+          app_js = (root / 'js' / 'app.js').read_text(encoding='utf-8')
+          for match in re.findall(r"href:\s*'([^']+)'", app_js):
+              if not (root / match).exists():
+                  errors.append(f"Missing page referenced in js/app.js SITE_PAGES: {match}")
+
+          # 5. Check sitemap.xml local paths exist
+          sitemap = root / 'sitemap.xml'
+          if sitemap.exists():
+              tree = ET.parse(sitemap)
+              ns = {'sm': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+              for loc in tree.findall('sm:url/sm:loc', ns):
+                  url = (loc.text or '').strip()
+                  rel = re.sub(r'^https?://[^/]+/?', '', url)
+                  if rel and not (root / rel).exists():
+                      errors.append(f"Missing file listed in sitemap.xml: {rel}")
+
+          if errors:
+              print("Validation failed:", file=sys.stderr)
+              for err in errors:
+                  print(f"  - {err}", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"OK: {len(data)} JSON files, {len(seen_ids)} unique projects, all local links verified.")
+          PY

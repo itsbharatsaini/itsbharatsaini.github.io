@@ -1,0 +1,241 @@
+{
+  "companies": [
+    {
+      "id": "bcs-technosoft",
+      "name": "BCS Technosoft India Pty Ltd",
+      "shortName": "BCS Technosoft",
+      "role": "DevOps Engineer",
+      "period": "Aug 2021 – Present",
+      "location": "Gurugram, Haryana",
+      "current": true,
+      "summary": "Architecting cloud infrastructure, multi-platform CI/CD pipelines, disaster recovery, observability, and AI-assisted DevSecOps automation across AWS and Azure.",
+      "highlights": [
+        "Mentored and onboarded 1–2 junior engineers on BCSAI Assist and Volaris CI/CD workflows.",
+        "Served as primary point of contact for incident resolution on BCSAI Assist and covered Volaris CI/CD operations during team lead absences.",
+        "Authored custom automation scripts adopted into standard engineering team tooling."
+      ],
+      "projects": [
+        {
+          "id": "volaris-dr",
+          "title": "One-Click Disaster Recovery",
+          "client": "Volaris",
+          "category": "SRE & DR",
+          "date": "2024",
+          "cloud": "AWS",
+          "featured": true,
+          "impact": "−80% MTTR (3–5h → <1h)",
+          "summary": "Automated infrastructure rebuild and snapshot recovery combining Terraform/CloudFormation, AWS Backup, and custom recovery scripts.",
+          "details": [
+            "Engineered a one-click disaster recovery solution combining Terraform/CloudFormation for automated infrastructure rebuild, AWS Backup/native snapshots, and custom recovery scripts.",
+            "Slashed recovery time from 3–5 hours to under 1 hour — an ~80% reduction in MTTR.",
+            "Maintained release continuity across CI/CD operations during team lead absences with zero disruption."
+          ],
+          "tools": [
+            "Terraform",
+            "CloudFormation",
+            "AWS Backup",
+            "Python",
+            "Bash"
+          ]
+        },
+        {
+          "id": "volaris-cicd",
+          "title": "Multi-Platform CI/CD",
+          "client": "Volaris",
+          "category": "CI/CD",
+          "date": "2024",
+          "cloud": "AWS · Azure DevOps",
+          "featured": true,
+          "impact": "−50% release cycle · −75% failures",
+          "summary": "Unified web, Android, and iOS pipelines on AWS-hosted runners with standardized branching, environment promotion, and rollback procedures across 7 teams.",
+          "details": [
+            "Architected and managed multi-platform CI/CD pipelines (web, Android, iOS) using Azure DevOps on AWS-hosted infrastructure, cutting release cycle time by 50% and reaching 1–2 releases/week.",
+            "Standardized branching strategy, environment promotion, and rollback procedures across 7 cross-functional teams, reducing change failure rate by 75%.",
+            "Provisioned scalable AWS cloud infrastructure using Terraform supporting multi-platform delivery."
+          ],
+          "tools": [
+            "Azure DevOps",
+            "AWS",
+            "Terraform",
+            "iOS / Android / Web"
+          ]
+        },
+        {
+          "id": "bcsai-assist",
+          "title": "BCSAI Assist — AI Code-Review Gate",
+          "client": "Internal Product",
+          "category": "AI & Security",
+          "date": "2024",
+          "cloud": "Multi-Git CI",
+          "featured": true,
+          "impact": "−20% defects · 5 hrs/wk saved",
+          "summary": "Distributable Python CLI tool and VS Code extension embedding AI-driven code and security reviews directly into pull requests.",
+          "details": [
+            "Developed and deployed BCSAI Assist, a Python-based AI code-review engine integrated with Azure Repos, Bitbucket, and GitHub as a CI-embedded security and quality gate.",
+            "Reduced post-merge defect rate by 20% and cut manual code-review effort by 5 hrs/week.",
+            "Embedded within the Volaris CI pipeline to automate AI-driven code and security review on every PR."
+          ],
+          "tools": [
+            "Python",
+            "VS Code Extension",
+            "DevSecOps",
+            "Azure Repos",
+            "GitHub",
+            "Bitbucket"
+          ]
+        },
+        {
+          "id": "camp-australia",
+          "title": "Serverless & Monitoring",
+          "client": "Camp Australia",
+          "category": "Cloud & IaC",
+          "date": "2023",
+          "cloud": "Azure",
+          "featured": true,
+          "impact": "−25% cost · −40% downtime",
+          "summary": "Migrated production workloads to Azure Function Apps and deployed proactive Prometheus & Grafana monitoring and alerting.",
+          "details": [
+            "Migrated production workloads to Azure Function Apps (serverless architecture), reducing infrastructure costs by 25% and improving deployment speed by 30%.",
+            "Designed and implemented proactive monitoring and alerting systems using Prometheus and Grafana, reducing application downtime by 40%."
+          ],
+          "tools": [
+            "Azure Function Apps",
+            "Prometheus",
+            "Grafana",
+            "Serverless"
+          ]
+        },
+        {
+          "id": "mhc-finance",
+          "title": "HA Infrastructure & RabbitMQ",
+          "client": "MHC Digital Finance",
+          "category": "Cloud & IaC",
+          "date": "2023",
+          "cloud": "Terraform",
+          "featured": false,
+          "impact": "+50% traffic · 0 downtime",
+          "summary": "Highly available Terraform infrastructure built to absorb traffic surges, paired with RabbitMQ workflow orchestration.",
+          "details": [
+            "Architected highly available, resilient infrastructure using Terraform, scaling to absorb a 50% increase in user traffic with zero unplanned downtime.",
+            "Integrated RabbitMQ with a workflow orchestration server to decouple and automate complex business processes, increasing processing efficiency by 20%."
+          ],
+          "tools": [
+            "Terraform",
+            "High Availability",
+            "RabbitMQ"
+          ]
+        },
+        {
+          "id": "jaseci-eks",
+          "title": "Kubeflow & Velero on AWS EKS",
+          "client": "Jaseci Core Infra",
+          "category": "SRE & DR",
+          "date": "2022",
+          "cloud": "AWS EKS",
+          "featured": false,
+          "impact": "−15% ML training time",
+          "summary": "Production ML pipelines with Kubeflow autoscaling on AWS EKS and automated cluster backups via Velero.",
+          "details": [
+            "Deployed and managed Kubeflow on AWS EKS to support production ML pipelines, cutting model training time by 15% through optimized resource scheduling and autoscaling.",
+            "Implemented automated backup and recovery procedures using Velero on AWS EKS, ensuring data integrity and minimizing potential downtime."
+          ],
+          "tools": [
+            "AWS EKS",
+            "Kubeflow",
+            "Velero",
+            "MLOps"
+          ]
+        },
+        {
+          "id": "qa-kubeai",
+          "title": "KubeAI & Centralized QA GitOps",
+          "client": "Centralized QA",
+          "category": "CI/CD",
+          "date": "2022",
+          "cloud": "Kubernetes",
+          "featured": false,
+          "impact": "−30% deploy errors",
+          "summary": "ArgoCD GitOps delivery for Jenkins, Selenium, Kiwi TCMS & JMeter, plus a Python tool generating Kubernetes deployment manifests.",
+          "details": [
+            "Implemented GitOps-based deployments with ArgoCD for the Centralized QA Automation platform (Jenkins, Selenium, Kiwi TCMS, JMeter), reducing deployment errors by 30%.",
+            "Developed KubeAI, a Python-based automation tool that dynamically generates Kubernetes deployment manifests and automates deployment to target cloud environments."
+          ],
+          "tools": [
+            "ArgoCD",
+            "GitOps",
+            "Kubernetes",
+            "Python",
+            "Jenkins"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cdac",
+      "name": "C-DAC ATC NETCOM",
+      "shortName": "C-DAC ATC NETCOM",
+      "role": "Python Developer Intern",
+      "period": "May 2019 – Jul 2019",
+      "location": "Jaipur, Rajasthan",
+      "current": false,
+      "summary": "Built desktop Python utilities focused on reliable multi-format file conversions.",
+      "highlights": [
+        "Implemented efficient algorithms for handling multiple file formats accurately."
+      ],
+      "projects": [
+        {
+          "id": "python-converter",
+          "title": "Multi-Format File Converter (GUI)",
+          "client": "",
+          "category": "Python",
+          "date": "May 2019 – Jul 2019",
+          "cloud": "Desktop / Python",
+          "featured": false,
+          "impact": "Reliable GUI utility",
+          "summary": "Developed a Python-based file converter application with a user-friendly GUI using Tkinter.",
+          "details": [
+            "Built a user-friendly GUI in Tkinter for selecting, configuring, and converting files.",
+            "Implemented reliable format-handling algorithms to ensure accurate conversions."
+          ],
+          "tools": [
+            "Python",
+            "Tkinter"
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "year": "Aug 2021 – Present",
+      "badge": "Current Role",
+      "title": "DevOps Engineer · BCS Technosoft India Pty Ltd",
+      "location": "Gurugram, Haryana",
+      "entries": [
+        "Supported 7 cross-functional teams across AWS, Azure, CI/CD, and disaster recovery operations.",
+        "Mentored and onboarded 1–2 junior engineers on BCSAI Assist and Volaris CI/CD workflows.",
+        "Primary point of contact for BCSAI Assist incidents; covered Volaris CI/CD during team lead absences.",
+        "Authored custom automation scripts adopted into standard engineering team tooling."
+      ]
+    },
+    {
+      "year": "May 2019 – Jul 2019",
+      "badge": "Internship",
+      "title": "Python Developer Intern · C-DAC ATC NETCOM",
+      "location": "Jaipur, Rajasthan",
+      "entries": [
+        "Built Python file converter applications with a Tkinter GUI.",
+        "Implemented reliable multi-format conversion algorithms."
+      ]
+    },
+    {
+      "year": "2016 – 2020",
+      "badge": "Education",
+      "title": "B.Tech, Computer Science · Arya College of Engineering & Research Centre",
+      "location": "Jaipur, Rajasthan",
+      "entries": [
+        "Core foundations in software engineering, systems, and databases."
+      ]
+    }
+  ]
+}

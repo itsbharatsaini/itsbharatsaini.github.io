@@ -1,0 +1,131 @@
+{
+  "profile": {
+    "wordmark": "itsbharatsaini",
+    "fullName": "Bharat Saini",
+    "role": "DevOps Engineer",
+    "experienceYears": "5+",
+    "location": "Jaipur & Gurugram, India",
+    "headline": "I’m Bharat Saini — building reliable clouds & calm releases.",
+    "headlinePrefix": "I’m Bharat Saini",
+    "headlines": [
+      "building reliable clouds & calm releases.",
+      "automating cloud infrastructure so teams ship faster."
+    ],
+    "bio": "DevOps Engineer with 5+ years at BCS Technosoft India Pty Ltd. I work across AWS, Azure, Kubernetes, and Terraform — turning messy deployments into reliable, repeatable pipelines and practical AI-assisted workflows.",
+    "email": "itsbharatsaini@gmail.com",
+    "phone": "+91 77918 77912",
+    "languages": [
+      "English",
+      "Hindi"
+    ],
+    "interests": [
+      "Travel",
+      "Photography",
+      "Listening to music"
+    ],
+    "resume": {
+      "file": "assets/Bharat_Saini_5+Yr_DevOps.pdf",
+      "filename": "Bharat_Saini_5+Yr_DevOps.pdf",
+      "sizeLabel": "252 KB",
+      "pagesLabel": "2 Pages"
+    },
+    "wanderer": {
+      "name": "The Wanderer",
+      "url": "https://thewanderer.web.app/",
+      "iconUrl": "https://thewanderer.web.app/favicon/favicon.png",
+      "menuTagline": "When I’m offline, I’m on the trail → The Wanderer ↗",
+      "footerTagline": "Online in the cloud · Offline on the trail ↗"
+    }
+  },
+  "footprintStats": [
+    {
+      "value": "5+",
+      "label": "Years Exp",
+      "detail": "Aug 2021 – Present"
+    },
+    {
+      "value": "4",
+      "label": "Clouds",
+      "detail": "AWS · Azure · OCI · GCP"
+    },
+    {
+      "value": "7",
+      "label": "Teams Supported",
+      "detail": "Volaris CI/CD"
+    }
+  ],
+  "impactStats": [
+    {
+      "value": "−80%",
+      "label": "DR MTTR",
+      "detail": "3–5h → <1h · Volaris"
+    },
+    {
+      "value": "−75%",
+      "label": "Deploy Failures",
+      "detail": "7 teams · Volaris"
+    },
+    {
+      "value": "−50%",
+      "label": "Release Time",
+      "detail": "1–2 rel/wk · Volaris"
+    },
+    {
+      "value": "−40%",
+      "label": "Downtime",
+      "detail": "Monitoring · Camp Australia"
+    }
+  ],
+  "socials": [
+    {
+      "platform": "LinkedIn",
+      "handle": "in/itsbharatsaini",
+      "url": "https://www.linkedin.com/in/itsbharatsaini",
+      "icon": "linkedin"
+    },
+    {
+      "platform": "GitHub",
+      "handle": "github.com/itsbharatsaini",
+      "url": "https://github.com/itsbharatsaini",
+      "icon": "github"
+    },
+    {
+      "platform": "Email",
+      "handle": "itsbharatsaini@gmail.com",
+      "url": "mailto:itsbharatsaini@gmail.com",
+      "icon": "mail"
+    },
+    {
+      "platform": "Linktree",
+      "handle": "linktr.ee/itsbharatsaini",
+      "url": "https://linktr.ee/itsbharatsaini",
+      "icon": "link-2"
+    },
+    {
+      "platform": "Phone",
+      "handle": "+91 77918 77912",
+      "url": "tel:+917791877912",
+      "icon": "phone"
+    }
+  ],
+  "whatsNext": [
+    {
+      "order": "01",
+      "tag": "Platform & Cloud",
+      "title": "Cloud & Platform Engineering",
+      "desc": "Scaling AWS & Azure infrastructure with Terraform, multi-region resilience, FinOps, and self-service developer platforms."
+    },
+    {
+      "order": "02",
+      "tag": "SRE & Delivery",
+      "title": "Kubernetes, GitOps & Reliability",
+      "desc": "Building calm, zero-downtime CI/CD pipelines, automated disaster recovery, and proactive observability across engineering teams."
+    },
+    {
+      "order": "03",
+      "tag": "AI & DevSecOps",
+      "title": "AI-Assisted Automation",
+      "desc": "Embedding practical AI code-review gates, security checks, and intelligent alerting directly into modern delivery workflows."
+    }
+  ]
+}

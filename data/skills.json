@@ -1,0 +1,71 @@
+{
+  "skills": [
+    {
+      "category": "Cloud Platforms",
+      "items": [
+        "AWS",
+        "Azure",
+        "GCP",
+        "OCI"
+      ]
+    },
+    {
+      "category": "Containerization",
+      "items": [
+        "Docker",
+        "Kubernetes"
+      ]
+    },
+    {
+      "category": "CI/CD Tools",
+      "items": [
+        "Azure DevOps",
+        "GitHub Actions",
+        "ArgoCD",
+        "Jenkins",
+        "Octopus Deploy"
+      ]
+    },
+    {
+      "category": "Infrastructure as Code",
+      "items": [
+        "Terraform",
+        "CloudFormation"
+      ]
+    },
+    {
+      "category": "Observability",
+      "items": [
+        "Prometheus",
+        "Grafana"
+      ]
+    },
+    {
+      "category": "Scripting & Languages",
+      "items": [
+        "Python",
+        "Bash",
+        "PowerShell"
+      ]
+    },
+    {
+      "category": "Operating Systems",
+      "items": [
+        "Linux",
+        "Windows Server"
+      ]
+    },
+    {
+      "category": "Additional Tools",
+      "items": [
+        "Git",
+        "AWS Backup",
+        "Velero",
+        "Azure Function Apps",
+        "Kubeflow",
+        "RabbitMQ",
+        "AI/ML Integration"
+      ]
+    }
+  ]
+}
