@@ -88,6 +88,21 @@ function applyTheme(t) {
   try { localStorage.setItem('bs_site_theme', theme); } catch (e) {}
 }
 
+function onLockedScroll(e) {
+  const panel = e.target && e.target.closest && e.target.closest('.drawer-panel, #project-modal [role="dialog"]');
+  if (panel && panel.scrollHeight > panel.clientHeight) return;
+  e.preventDefault();
+}
+
+function onLockedScrollKey(e) {
+  if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) return;
+  if (e.key === ' ' && e.target && /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+  const panel = e.target && e.target.closest && e.target.closest('.drawer-panel, #project-modal [role="dialog"]');
+  if (panel && panel.scrollHeight > panel.clientHeight) return;
+  e.preventDefault();
+}
+
+let scrollLocked = false;
 function syncBodyScroll() {
   const drawer = document.getElementById('nav-drawer');
   const modal = document.getElementById('project-modal');
@@ -95,17 +110,17 @@ function syncBodyScroll() {
     (drawer && drawer.classList.contains('open')) ||
     (modal && !modal.classList.contains('hidden'))
   );
-  const isLocked = document.body.classList.contains('overlay-open');
-  if (shouldLock === isLocked) return;
+  if (shouldLock === scrollLocked) return;
+  scrollLocked = shouldLock;
 
   if (shouldLock) {
-    const before = document.documentElement.clientWidth;
-    document.body.classList.add('overlay-open');
-    const diff = document.documentElement.clientWidth - before;
-    document.body.style.paddingRight = diff > 0 ? `${diff}px` : '';
+    window.addEventListener('wheel', onLockedScroll, { passive: false });
+    window.addEventListener('touchmove', onLockedScroll, { passive: false });
+    window.addEventListener('keydown', onLockedScrollKey, { passive: false });
   } else {
-    document.body.classList.remove('overlay-open');
-    document.body.style.paddingRight = '';
+    window.removeEventListener('wheel', onLockedScroll);
+    window.removeEventListener('touchmove', onLockedScroll);
+    window.removeEventListener('keydown', onLockedScrollKey);
   }
 }
 
@@ -215,8 +230,8 @@ function renderWandererIcon(w, sizeClass) {
 
 function renderWordmark(wordmark, showRole) {
   return `
-    <span class="inline-flex items-baseline gap-0">
-      <span class="font-mono-log text-[16px] font-medium" style="color: var(--accent);">@</span><span class="font-serif-editorial text-[19px] font-semibold tracking-tight" style="color: var(--ink);">${esc(wordmark)}</span>
+    <span class="inline-flex items-baseline font-mono-log text-[15px] font-semibold tracking-tight whitespace-nowrap">
+      <span style="color: var(--accent);">~/</span><span style="color: var(--ink);">${esc(wordmark)}</span>
     </span>
     ${showRole ? `<span class="hidden sm:inline-block w-px h-3.5 mx-2.5 self-center" style="background: var(--border-strong);"></span><span class="hidden sm:inline font-mono-log text-[11px] uppercase tracking-widest self-center" style="color: var(--ink-subtle);">DevOps Engineer</span>` : ''}
   `;
@@ -239,7 +254,7 @@ function renderChrome(data, activeFile) {
   if (headerMount) {
     headerMount.innerHTML = `
       <header class="site-header fixed top-0 inset-x-0 z-50">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <a href="index.html" class="shrink-0 inline-flex items-center hover:opacity-80 transition-opacity" aria-label="${esc(data.profile.wordmark)} home">
             ${renderWordmark(data.profile.wordmark, true)}
           </a>
@@ -253,8 +268,9 @@ function renderChrome(data, activeFile) {
         </div>
       </header>
 
-      <div id="nav-drawer" class="drawer-backdrop fixed inset-0 z-[60] flex items-start justify-end px-4 sm:px-6 pt-[72px] pb-4" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Site navigation">
-        <div class="drawer-panel rounded-2xl p-5 flex flex-col gap-4 overflow-y-auto">
+      <div id="nav-drawer" class="drawer-backdrop fixed inset-0 z-[60] flex items-start pt-[72px] pb-4" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Site navigation">
+        <div id="nav-drawer-frame" class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-end">
+          <div class="drawer-panel rounded-2xl p-5 flex flex-col gap-4 overflow-y-auto">
           <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--menu-border);">
             <div>
               <div class="inline-flex items-center">${renderWordmark(data.profile.wordmark, false)}</div>
@@ -298,11 +314,13 @@ function renderChrome(data, activeFile) {
               ${renderWandererIcon(w, 'w-3.5 h-3.5')}
             </a>
           </div>
+          </div>
         </div>
       </div>
     `;
 
     const drawer = document.getElementById('nav-drawer');
+    const drawerFrame = document.getElementById('nav-drawer-frame');
     const openBtn = document.getElementById('drawer-open');
     const closeBtn = document.getElementById('drawer-close');
 
@@ -328,7 +346,9 @@ function renderChrome(data, activeFile) {
 
     openBtn.addEventListener('click', openDrawer);
     closeBtn.addEventListener('click', closeDrawer);
-    drawer.addEventListener('click', e => { if (e.target === drawer) closeDrawer(); });
+    drawer.addEventListener('click', e => {
+      if (e.target === drawer || e.target === drawerFrame) closeDrawer();
+    });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && drawer.classList.contains('open')) {
         closeDrawer();
@@ -342,69 +362,78 @@ function renderChrome(data, activeFile) {
 
   if (footerMount) {
     footerMount.innerHTML = `
-      <footer class="mt-20 border-t" style="border-color: var(--border); background: var(--bg-alt);">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-14 space-y-10">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
-            <div class="md:col-span-6 space-y-4">
-              <div class="font-serif-editorial text-2xl sm:text-3xl font-medium tracking-tight" style="color: var(--ink);">
-                Have a role or project in mind?
-              </div>
-              <p class="text-sm leading-relaxed max-w-sm" style="color: var(--ink-muted);">
-                Reach out directly by email — always happy to talk cloud infrastructure, reliability, or DevOps engineering.
-              </p>
-              <div class="pt-1">
-                <a href="mailto:${esc(data.profile.email)}" class="btn-primary px-5 py-2.5 rounded-full text-xs font-medium inline-flex items-center gap-2">
-                  <i data-lucide="mail" class="w-3.5 h-3.5"></i>
-                  ${esc(data.profile.email)}
-                </a>
-              </div>
+      <footer class="site-footer mt-20">
+        <div class="footer-pipeline-bar" aria-hidden="true">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4 overflow-hidden">
+            <div class="flex items-center gap-2 font-mono-log text-[10px] shrink-0" style="color: var(--ink-subtle);">
+              <span style="color: var(--accent);">&gt;_</span>
+              <span>bharat@prod:~$</span>
+              <span class="hidden sm:inline" style="color: var(--ink-muted);">pipeline status</span>
             </div>
+            <div class="hidden sm:flex items-center gap-2.5 shrink-0">
+              <span class="footer-pipeline-node">build</span>
+              <span class="footer-pipeline-sep"></span>
+              <span class="footer-pipeline-node">test</span>
+              <span class="footer-pipeline-sep"></span>
+              <span class="footer-pipeline-node">deploy</span>
+              <span class="footer-pipeline-sep"></span>
+              <span class="footer-pipeline-node" style="color: var(--accent);">healthy</span>
+            </div>
+            <span class="sm:hidden font-mono-log text-[10px]" style="color: var(--accent);">deploy · healthy</span>
+          </div>
+        </div>
 
-            <div class="md:col-span-6 md:pl-8 space-y-6">
-              <div class="space-y-2.5">
-                <div class="font-mono-log text-[10px] uppercase tracking-widest" style="color: var(--ink-subtle);">Explore</div>
-                <nav aria-label="Footer navigation" class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium" style="color: var(--ink-muted);">
-                  <a href="projects.html" class="hover:opacity-65 transition-opacity">Projects</a>
-                  <a href="experience.html" class="hover:opacity-65 transition-opacity">Experience</a>
-                  <a href="certifications.html" class="hover:opacity-65 transition-opacity">Certifications</a>
-                  <a href="contact.html" class="hover:opacity-65 transition-opacity">Contact</a>
-                </nav>
-              </div>
+        <svg class="footer-bg-motif" viewBox="0 0 300 220" fill="none" aria-hidden="true">
+          <path d="M26 70l28 24-28 24M68 122h42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="188,28 232,54 232,106 188,132 144,106 144,54" stroke="currentColor" stroke-width="1.6"/>
+          <polygon points="244,96 280,117 280,159 244,180 208,159 208,117" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M118 122h26M188 132v28l20 12" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 4"/>
+          <circle cx="144" cy="106" r="3.5" fill="currentColor"/>
+          <circle cx="232" cy="106" r="3.5" fill="currentColor"/>
+          <circle cx="208" cy="159" r="3.5" fill="currentColor"/>
+          <path d="M14 176c30 0 42-22 68-22s34 18 60 18h36" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
 
-              <div class="space-y-2.5">
-                <div class="font-mono-log text-[10px] uppercase tracking-widest" style="color: var(--ink-subtle);">Profiles</div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                  ${data.socials.filter(s => s.platform !== 'Phone').map(s => {
-                    const href = safeUrl(s.url);
-                    return `
-                      <a href="${esc(href)}" ${href.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''} aria-label="${esc(s.platform)}" title="${esc(s.platform)}" class="w-9 h-9 rounded-full inline-flex items-center justify-center btn-secondary">
-                        ${renderSocialIcon(s.platform, s.icon, 'w-4 h-4')}
-                      </a>
-                    `;
-                  }).join('')}
-                  <a href="${esc(safeUrl(w.url))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(w.name)}" title="${esc(w.name)}" class="w-9 h-9 rounded-full inline-flex items-center justify-center btn-secondary">
-                    ${renderWandererIcon(w, 'w-4 h-4')}
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 grid grid-cols-1 md:grid-cols-12 gap-9 items-center">
+          <div class="md:col-span-7 space-y-4">
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-medium leading-snug" style="color: var(--ink);">
+              Have a role or project in mind?
+            </h2>
+            <p class="text-sm leading-relaxed max-w-xl" style="color: var(--ink-muted);">
+              Always happy to talk cloud infrastructure, reliability, CI/CD automation, or DevOps engineering.
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${data.socials.filter(s => s.platform !== 'Phone').map(s => {
+                const href = safeUrl(s.url);
+                return `
+                  <a href="${esc(href)}" ${href.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''} aria-label="${esc(s.platform)}" title="${esc(s.platform)}" class="btn-secondary w-9 h-9 rounded-full inline-flex items-center justify-center">
+                    ${renderSocialIcon(s.platform, s.icon, 'w-4 h-4')}
                   </a>
-                </div>
-              </div>
+                `;
+              }).join('')}
+              <a href="${esc(safeUrl(w.url))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(w.name)}" title="${esc(w.name)}" class="btn-secondary w-9 h-9 rounded-full inline-flex items-center justify-center">
+                ${renderWandererIcon(w, 'w-4 h-4')}
+              </a>
             </div>
           </div>
 
-          <div class="pt-6 border-t space-y-3" style="border-color: var(--border);">
-            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs font-mono-log" style="color: var(--ink-muted);">
-              <span class="inline-flex items-center gap-1.5 font-medium" style="color: var(--accent);">
-                <span class="w-2 h-2 rounded-full inline-block" style="background: var(--accent);"></span>
-                All pipelines calm
-              </span>
-              <span style="color: var(--border-strong);">·</span>
-              <span>${esc(statsLine)}</span>
+          <div class="md:col-span-5 space-y-3 md:text-right">
+            <div class="font-serif-editorial text-xl font-medium" style="color: var(--ink);">
+              <span class="font-mono-log text-base" style="color: var(--accent);">@</span>${esc(data.profile.wordmark)}
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs" style="color: var(--ink-subtle);">
-              <span>&copy; ${new Date().getFullYear()} <strong class="font-medium" style="color: var(--ink);">${esc(data.profile.wordmark)}</strong> · Built for low drama in production</span>
-              <a href="${esc(safeUrl(w.url))}" target="_blank" rel="noopener noreferrer" class="hover:opacity-75 transition-opacity w-fit" style="color: var(--accent);">
-                ${esc(w.footerTagline)}
-              </a>
+            <nav aria-label="Footer navigation" class="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium md:justify-end">
+              ${SITE_PAGES.map(pg => `
+                <a href="${pg.href}" class="footer-nav-link">${esc(pg.label)}</a>
+              `).join('')}
+            </nav>
+
+            <div class="font-mono-log text-[11px] tabular-nums" style="color: var(--ink-muted);">
+              ${esc(statsLine)}
+            </div>
+
+            <div class="text-[11px]" style="color: var(--ink-subtle);">
+              &copy; ${new Date().getFullYear()} ${esc(data.profile.fullName)} · Built for low drama in production
             </div>
           </div>
         </div>
@@ -421,12 +450,6 @@ function closeProjectModal() {
   selectedProjectId = null;
   document.querySelectorAll('.atlas-node.selected').forEach(n => n.classList.remove('selected'));
   syncBodyScroll();
-  if (window.location.hash && portfolioCache) {
-    const id = window.location.hash.slice(1);
-    if (getAllProjects(portfolioCache).some(p => p.id === id)) {
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-  }
   if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
     lastFocusedEl.focus();
   }
@@ -438,28 +461,22 @@ function ensureModal() {
   wrap.id = 'project-modal';
   wrap.className = 'hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4';
   wrap.innerHTML = `
-    <div class="sheet rounded-2xl max-w-xl w-full p-6 sm:p-7 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="sheet rounded-2xl max-w-xl w-full p-5 sm:p-7 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="flex items-start justify-between gap-4">
         <div class="space-y-1.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span id="modal-cat" class="tag-accent px-2.5 py-0.5 rounded-full font-mono-log text-[10px] uppercase"></span>
             <span id="modal-meta" class="font-mono-log text-[11px]" style="color: var(--ink-subtle);"></span>
           </div>
-          <h3 id="modal-title" class="font-serif-editorial text-2xl font-medium"></h3>
+          <h3 id="modal-title" class="font-serif-editorial text-xl sm:text-2xl font-medium"></h3>
           <div id="modal-impact" class="font-mono-log text-xs font-medium" style="color: var(--accent);"></div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="modal-copy-link" type="button" aria-label="Copy link to this project" title="Copy direct link" class="btn-secondary w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer">
-            <i data-lucide="link-2" class="w-4 h-4"></i>
-          </button>
-          <button id="modal-close" type="button" aria-label="Close" class="btn-secondary w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
+        <button id="modal-close" type="button" aria-label="Close" class="btn-secondary w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
       </div>
       <div id="modal-company" class="text-xs font-mono-log pb-3 border-b" style="color: var(--ink-subtle); border-color: var(--border);"></div>
       <ul id="modal-details" class="space-y-2.5 text-sm leading-relaxed" style="color: var(--ink-muted);"></ul>
-      <div id="modal-links" class="hidden flex flex-wrap gap-2"></div>
       <div id="modal-tools" class="flex flex-wrap gap-2 pt-3 border-t" style="border-color: var(--border);"></div>
     </div>
   `;
@@ -488,34 +505,9 @@ function openProjectModal(projectId, triggerEl) {
   document.getElementById('modal-details').innerHTML = (project.details || []).map(d =>
     `<li class="flex gap-2.5"><span style="color: var(--accent);">–</span><span>${esc(d)}</span></li>`
   ).join('');
-
-  const linksWrap = document.getElementById('modal-links');
-  if (Array.isArray(project.links) && project.links.length) {
-    linksWrap.classList.remove('hidden');
-    linksWrap.innerHTML = project.links.map(l => `
-      <a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3.5 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5">
-        <i data-lucide="external-link" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
-        ${esc(l.label)}
-      </a>
-    `).join('');
-  } else {
-    linksWrap.classList.add('hidden');
-    linksWrap.innerHTML = '';
-  }
-
   document.getElementById('modal-tools').innerHTML = (project.tools || []).map(t =>
     `<span class="tag-pill px-2.5 py-1 rounded-full font-mono-log text-[11px]">${esc(t)}</span>`
   ).join('');
-
-  const copyBtn = document.getElementById('modal-copy-link');
-  copyBtn.onclick = () => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}#${project.id}`;
-    copyText(shareUrl, 'Project link copied');
-  };
-
-  if (window.location.hash !== `#${project.id}`) {
-    history.replaceState(null, '', `#${project.id}`);
-  }
 
   document.getElementById('project-modal').classList.remove('hidden');
   syncBodyScroll();
@@ -664,31 +656,31 @@ function renderHomeSidebar(data) {
       const title = typeof c === 'string' ? c : c.title;
       const issuer = typeof c === 'object' && c && c.issuer ? c.issuer : '';
       const meta = typeof c === 'object' && c ? [c.date, c.expires ? `Exp ${c.expires}` : ''].filter(Boolean).join(' · ') : '';
-      const verify = typeof c === 'object' && c && c.verifyUrl ? safeUrl(c.verifyUrl) : '';
-      return `
-        <li class="flex items-start gap-2.5">
+      const rawVerify = typeof c === 'object' && c && c.verifyUrl ? safeUrl(c.verifyUrl) : '';
+      const verify = rawVerify && rawVerify !== '#' ? rawVerify : '';
+      const inner = `
+        <div class="flex items-start gap-2.5">
           <i data-lucide="award" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--accent);"></i>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="font-medium leading-snug" style="color: var(--ink);">${esc(title)}</div>
             ${issuer ? `<div class="text-xs mt-0.5" style="color: var(--ink-muted);">${esc(issuer)}</div>` : ''}
-            ${meta || verify ? `
-              <div class="font-mono-log text-[10px] mt-0.5 flex flex-wrap items-center gap-2" style="color: var(--ink-subtle);">
-                ${meta ? `<span>${esc(meta)}</span>` : ''}
-                ${verify ? `<a href="${esc(verify)}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2" style="color: var(--accent);">Verify ↗</a>` : ''}
-              </div>
-            ` : ''}
+            ${meta ? `<div class="font-mono-log text-[10px] mt-0.5" style="color: var(--ink-subtle);">${esc(meta)}</div>` : ''}
           </div>
-        </li>
+        </div>
       `;
+      if (verify) {
+        return `<li><a href="${esc(verify)}" target="_blank" rel="noopener noreferrer" class="cert-link cert-row-link rounded-xl -mx-2 px-2 py-1.5">${inner}</a></li>`;
+      }
+      return `<li>${inner}</li>`;
     }).join('');
   }
 
   const trainingList = document.getElementById('home-training-list');
   if (trainingList) {
     trainingList.innerHTML = (data.trainings || []).map(t => `
-      <li class="flex items-start justify-between gap-2">
+      <li class="flex items-start justify-between gap-3">
         <span style="color: var(--ink-muted);">${esc(t.title)}</span>
-        <span class="font-mono-log text-[10px] shrink-0 mt-0.5" style="color: var(--ink-subtle);">${esc(t.issuer)}</span>
+        <span class="font-mono-log text-[10px] shrink-0 text-right mt-0.5" style="color: var(--ink-subtle);">${esc(t.issuer)}</span>
       </li>
     `).join('');
   }
@@ -857,9 +849,9 @@ function renderHomePage(data) {
   runHeroTerminal(heroPrefix, heroHeadlines, data.profile.bio);
 
   document.getElementById('stats-footprint').innerHTML = data.footprintStats.map(s => `
-    <div>
-      <div class="font-serif-editorial text-2xl sm:text-3xl font-semibold">${esc(s.value)}</div>
-      <div class="text-xs mt-0.5" style="color: var(--ink-muted);">${esc(s.label)}</div>
+    <div class="min-w-0">
+      <div class="font-serif-editorial text-xl sm:text-3xl font-semibold">${esc(s.value)}</div>
+      <div class="text-[11px] sm:text-xs mt-0.5 leading-snug" style="color: var(--ink-muted);">${esc(s.label)}</div>
       ${s.detail ? `<div class="font-mono-log text-[10px] mt-0.5 leading-snug" style="color: var(--ink-subtle);">${esc(s.detail)}</div>` : ''}
     </div>
   `).join('');
@@ -996,29 +988,31 @@ function renderExperiencePage(data) {
 function renderCertificationsPage(data) {
   document.getElementById('certs-grid').innerHTML = (data.certifications || []).map(c => {
     const meta = [c.date, c.expires ? `Expires ${c.expires}` : '', c.credentialId ? `ID: ${c.credentialId}` : ''].filter(Boolean).join(' · ');
-    const verify = c.verifyUrl ? safeUrl(c.verifyUrl) : '';
-    return `
-      <div class="sheet rounded-2xl p-5 sm:p-6 space-y-2.5 flex flex-col justify-between">
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <i data-lucide="award" class="w-5 h-5" style="color: var(--accent);"></i>
-            <span class="tag-pill px-2 py-0.5 rounded-full font-mono-log text-[10px] uppercase">${esc(c.category)}</span>
-          </div>
-          <h2 class="font-serif-editorial text-xl font-medium">${esc(c.title)}</h2>
-          <p class="text-sm" style="color: var(--ink-muted);">${esc(c.issuer)}</p>
+    const rawVerify = c.verifyUrl ? safeUrl(c.verifyUrl) : '';
+    const verify = rawVerify && rawVerify !== '#' ? rawVerify : '';
+    const content = `
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <i data-lucide="award" class="w-5 h-5 shrink-0" style="color: var(--accent);"></i>
+          <span class="tag-pill px-2 py-0.5 rounded-full font-mono-log text-[10px] uppercase">${esc(c.category)}</span>
         </div>
-        ${meta || verify ? `
-          <div class="pt-3 mt-2 border-t flex flex-wrap items-center justify-between gap-2 font-mono-log text-[11px]" style="border-color: var(--border); color: var(--ink-subtle);">
-            <span>${esc(meta)}</span>
-            ${verify ? `<a href="${esc(verify)}" target="_blank" rel="noopener noreferrer" class="font-medium underline underline-offset-4" style="color: var(--accent);">Verify ↗</a>` : ''}
-          </div>
-        ` : ''}
+        <h2 class="font-serif-editorial text-xl font-medium">${esc(c.title)}</h2>
+        <p class="text-sm" style="color: var(--ink-muted);">${esc(c.issuer)}</p>
       </div>
+      ${meta ? `
+        <div class="pt-3 mt-2 border-t font-mono-log text-[11px]" style="border-color: var(--border); color: var(--ink-subtle);">
+          ${esc(meta)}
+        </div>
+      ` : ''}
     `;
+    if (verify) {
+      return `<a href="${esc(verify)}" target="_blank" rel="noopener noreferrer" aria-label="Verify ${esc(c.title)}" class="cert-link sheet sheet-hover rounded-2xl p-5 sm:p-6 space-y-2.5 flex flex-col justify-between">${content}</a>`;
+    }
+    return `<div class="sheet rounded-2xl p-5 sm:p-6 space-y-2.5 flex flex-col justify-between">${content}</div>`;
   }).join('');
 
   document.getElementById('trainings-list').innerHTML = (data.trainings || []).map(t => `
-    <div class="sheet rounded-xl p-4 flex items-center justify-between gap-3">
+    <div class="sheet rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
       <span class="text-sm font-medium">${esc(t.title)}</span>
       <span class="font-mono-log text-xs shrink-0" style="color: var(--ink-subtle);">${esc(t.issuer)}</span>
     </div>
